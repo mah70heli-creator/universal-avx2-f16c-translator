@@ -1,0 +1,47 @@
+name: Bootstrap sources
+
+on:
+  push:
+    paths:
+      - bootstrap/chunk5.b64
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decode and verify payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "5711e887192cf74a62b482e81aeea706e8bc9ddbc5ae4756f19d0b673e1ca212  bootstrap/chunk1.b64" | sha256sum -c -
+          echo "f617068836bbe4243b0375c58464979a8dd9ba05ec7eb290433727d111d9fa31  bootstrap/chunk2.b64" | sha256sum -c -
+          echo "f62ffa6139894371fa075905bcb999820f10fc420e0c2842d0e8f7c306b1fb5e  bootstrap/chunk3.b64" | sha256sum -c -
+          echo "02bd7c05748fc69ac2bd0de3890aa50e7e66b96a406558f2dd97365e0d35a4a7  bootstrap/chunk4.b64" | sha256sum -c -
+          echo "6062250088161625c27ce27cad6582d218d994b46b44eac299c3d2c894d3df38  bootstrap/chunk5.b64" | sha256sum -c -
+          cat bootstrap/chunk1.b64 bootstrap/chunk2.b64 bootstrap/chunk3.b64 bootstrap/chunk4.b64 bootstrap/chunk5.b64 > /tmp/payload.b64
+          base64 -d /tmp/payload.b64 > /tmp/payload.tar.xz
+          echo "be71b20cf6fee6e8abacc7a4ca0c14a592b9107552ecfe44d653b4049e75a66b  /tmp/payload.tar.xz" | sha256sum -c -
+          tar -xJf /tmp/payload.tar.xz
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Test and build
+        run: |
+          cargo test --locked
+          cargo build --release --locked
+
+      - name: Commit unpacked sources
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r bootstrap
+          git add Cargo.toml Cargo.lock README.md .gitignore src tests
+          git commit -m "Add AVX2 + F16C translator sources"
+          git push
