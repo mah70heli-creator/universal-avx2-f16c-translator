@@ -1,0 +1,26 @@
+[package]
+name = "avx2-f16c-translator"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Static x86-64 translator that lowers AVX2 and F16C instructions to AVX1/SSE code."
+license = "GPL-3.0-or-later"
+repository = "https://github.com/mah70heli-creator/universal-avx2-f16c-translator"
+readme = "README.md"
+
+[lib]
+name = "avx2_f16c_translator"
+path = "src/lib.rs"
+
+[[bin]]
+name = "avx2f16c"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+iced-x86 = { version = "1.22.0", default-features = false, features = ["std", "decoder", "encoder", "instr_info"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
